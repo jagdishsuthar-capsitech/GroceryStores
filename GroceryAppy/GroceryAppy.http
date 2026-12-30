@@ -1,0 +1,74 @@
+@GroceryAppy_HostAddress = http://localhost:5249
+
+@api = {{GroceryAppy_HostAddress}}/api
+@token = replace-with-a-login-token
+@storeId = replace-with-a-store-object-id
+@inventoryId = replace-with-an-inventory-object-id
+@userId = replace-with-a-user-object-id
+@productId = replace-with-a-product-object-id
+
+### Public customer registration
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Fresh Shopper",
+  "email": "shopper@example.com",
+  "password": "replace-with-a-strong-password"
+}
+
+### Customer login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "shopper@example.com",
+  "password": "replace-with-a-strong-password"
+}
+
+### Public active store catalog
+GET {{api}}/store/shopping
+
+### Public products (requires a login token)
+GET {{api}}/product?pageNumber=1&pageSize=20
+Authorization: Bearer {{token}}
+
+### Public store inventory
+GET {{api}}/inventory/shopping/store/{{}}
+
+### Place a customer order (customer token required)
+POST {{api}}/order/checkout
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "storeId": "{{}}",
+  "deliveryAddress": "12 Market Road, Springfield",
+  "items": [
+    { "inventoryId": "{{}}", "quantity": 2 }
+  ]
+}
+
+### View orders belonging to the signed-in customer
+GET {{api}}/order/mine
+Authorization: Bearer {{token}}
+
+### Admin: list users, including inactive accounts
+GET {{api}}/user
+Authorization: Bearer {{token}}
+
+### Admin: activate or deactivate a user
+PATCH {{api}}/user/{{}}/status?isActive=false
+Authorization: Bearer {{token}}
+
+### Admin: soft-delete a user account
+DELETE {{api}}/user/{{}}
+Authorization: Bearer {{token}}
+
+### Admin: reactivate a product
+PATCH {{api}}/product/{{}}/status?isActive=true
+Authorization: Bearer {{token}}
+
+### Admin: reactivate a store
+PATCH {{api}}/store/{{storeId}}/status?isActive=true
+Authorization: Bearer {{token}}
